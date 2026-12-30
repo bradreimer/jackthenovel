@@ -53,6 +53,14 @@ This address is temporary. The site sends a `noindex` header, which asks search 
      }
      ```
 
+   - **A tunnel or proxy runs in Docker, such as Cloudflare Tunnel.** Start only the book with `docker compose up -d --build`. Set the target to `http://jackthenovel:8080`, and then connect the tunnel or proxy container to the book's network:
+
+     ```bash
+     docker network connect jackthenovel_default <tunnel-container>
+     ```
+
+     Run this command again if you recreate the tunnel container.
+
 4. Open <https://jack.schnorbit.com/>.
 
 To update the site, run `git pull`, and then run the same `docker compose` command again.

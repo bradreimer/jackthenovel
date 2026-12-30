@@ -4,6 +4,8 @@ services:
   book:
     build: .
     image: jackthenovel
+    # A tunnel or proxy on the same Docker network can use http://jackthenovel:8080.
+    container_name: jackthenovel
     restart: unless-stopped
     read_only: true
     tmpfs:

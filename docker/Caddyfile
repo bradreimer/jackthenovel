@@ -1,0 +1,10 @@
+# Caddy gets and renews the HTTPS certificate automatically.
+sample.schnorbit.com {
+	@book path /books/jackthenovel /books/jackthenovel/*
+	handle @book {
+		reverse_proxy book:8080
+	}
+	handle {
+		respond 404
+	}
+}

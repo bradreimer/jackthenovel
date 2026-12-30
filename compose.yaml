@@ -1,0 +1,36 @@
+name: jackthenovel
+
+services:
+  book:
+    build: .
+    image: jackthenovel
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    # Reachable only from this machine. A reverse proxy handles public traffic.
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  # Starts only with: docker compose --profile public up
+  caddy:
+    image: caddy:2-alpine
+    profiles: [public]
+    restart: unless-stopped
+    depends_on:
+      - book
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+
+volumes:
+  caddy_data:
+  caddy_config:

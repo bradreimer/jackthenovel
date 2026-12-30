@@ -1,0 +1,5 @@
+# Allow only the files the site needs, so book text never reaches an image.
+*
+!index.html
+!assets/
+!docker/nginx.conf

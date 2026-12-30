@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jack sample reader</title>
+<meta name="claude:search" content="A sample online book reader for the novel Jack, with placeholder text. The reader scrolls one chapter while a red thread grows down the margin and stitches small drawings, ending in a heart. Settings change text size, font, spacing, page color and motion, and the page remembers your place. Illustrated olive and straw-gold cover with an apron. Also: ebook reader, web novel, scrollytelling page.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Stardos+Stencil:wght@700&display=swap">
+<style>
+:root{--a:#f4f6f4;--b:#ffebbd;--ink:#23280f;--soft:#535a35;--red:#c8102e;--line:#23280f33;--p:0;--fs:20px;--lh:1.7;--face:Literata,Georgia,serif;color-scheme:light}
+:root[data-read=sepia]{--a:#f0dfbd;--b:#f0d39a;--ink:#38270f;--soft:#66502c;--red:#b00f28}
+:root[data-read=dark]{--a:#13170d;--b:#2b2310;--ink:#ece8d6;--soft:#b9b896;--red:#ff6272;--line:#ece8d640;color-scheme:dark}
+:root[data-read=contrast]{--a:#000;--b:#000;--ink:#fff;--soft:#fff;--red:#ff6b6b;--line:#fff;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:84px}
+body{margin:0;--bg:color-mix(in oklab,var(--a),var(--b) calc(var(--p)*100%));background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+button,a.btn{font:inherit;color:inherit;min-height:44px;cursor:pointer}
+:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.cover{position:relative;min-height:100vh;min-height:100svh;background:linear-gradient(115deg,#f8dc8e,#e9bf5c 60%,#d9a545);color:#262c10;display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden}
+.title{padding:36px 24px 0;position:relative;z-index:1}
+.cover h1{font:700 clamp(84px,25vw,190px)/.85 "Stardos Stencil",Georgia,serif;margin:0}
+.cover p{margin:12px 0 0;font-size:20px}
+.cover .note{font-size:16px;max-width:30em}
+.go{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.go .btn{background:#262c10;color:#fff6dc;border:2px solid #262c10;border-radius:4px;padding:9px 20px;text-decoration:none;display:inline-flex;align-items:center}
+.go .btn+.btn{background:transparent;color:#262c10}
+.cover svg{width:100%;height:100%;min-height:330px;max-height:62svh;display:block;overflow:visible;align-self:end}
+.stitch{stroke-dasharray:1;animation:sew 4s ease-in-out both}
+.needle{animation:show .5s 3.7s both}
+.calm .stitch,.calm .needle{animation:none}
+@keyframes sew{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes show{from{opacity:0}}
+@media(min-width:760px){.cover{grid-template:minmax(0,1fr)/minmax(0,1fr) minmax(0,1fr);align-items:center}.title{padding:40px 0 40px max(6vw,40px)}.cover svg{height:96svh;max-height:none}}
+</style>
+<header class="cover" id="cover">
+  <div class="title">
+    <h1>Jack</h1>
+    <p>A novel by Len Reimer</p>
+    <p class="note">Design sample. The chapter below is placeholder text, not from the book.</p>
+    <div class="go"><a class="btn" id="start" href="#chapter">Start reading</a><button class="btn" id="resume" hidden>Continue where you stopped</button></div>
+  </div>
+  <svg viewBox="0 0 480 620" role="img" aria-label="An army cook's apron on a hook. A red thread rises from its pocket and forms a heart.">
+    <defs>
+      <linearGradient id="cloth" x1="0" x2="1"><stop stop-color="#7b8544"/><stop offset="1" stop-color="#4c5628"/></linearGradient>
+      <linearGradient id="steel" x1="0" x2="1"><stop stop-color="#f2f3ee"/><stop offset="1" stop-color="#8d9590"/></linearGradient>
+    </defs>
+    <g fill="#fff3c4" opacity=".62" transform="translate(150 20) skewY(14)"><path d="M0 0h118v128H0zM136 0h118v128H136zM0 146h118v250H0zM136 146h118v250H136z"/></g>
+    <path d="M132 236Q100 300 92 350 74 480 66 640H366Q362 470 340 352 318 300 300 236Z" fill="#8a6420" opacity=".3" transform="translate(26 14)"/>
+    <path d="M187 214Q200 130 240 104 280 130 293 214" fill="none" stroke="#434c22" stroke-width="11"/>
+    <path d="M240 84v24q0 13 13 13t12-13" fill="none" stroke="#24261c" stroke-width="8" stroke-linecap="round"/><circle cx="240" cy="82" r="11" fill="#24261c"/>
+    <path d="M182 212Q240 224 298 212 302 292 372 340 386 480 392 640H88Q94 480 108 340 178 292 182 212Z" fill="url(#cloth)"/>
+    <path d="M298 212Q302 292 372 340 386 480 392 640H340Q350 470 322 350 280 300 282 215Z" fill="#364019" opacity=".5"/>
+    <path d="M140 372Q128 500 126 640M206 520Q200 580 204 640M286 520Q296 580 292 640" fill="none" stroke="#38411c" stroke-width="5" opacity=".45"/>
+    <path d="M184 224Q240 235 296 224M112 346Q180 304 188 232M368 346Q300 304 292 232" fill="none" stroke="#b5bd7d" stroke-width="2" stroke-dasharray="7 5"/>
+    <path d="M204 420 197 318" stroke="url(#steel)" stroke-width="11"/><path d="M160 292Q196 306 230 286 232 330 198 332 165 332 160 292Z" fill="url(#steel)"/><ellipse cx="195" cy="290" rx="35" ry="9" fill="#737b75" transform="rotate(-5 195 290)"/>
+    <path d="M158 398H322L316 492Q240 512 164 492Z" fill="#69733a"/><path d="M158 398H322L321 412H159Z" fill="#8a9450"/>
+    <path d="M166 418 171 486Q240 503 309 486L314 418" fill="none" stroke="#c0c88a" stroke-width="2" stroke-dasharray="7 5"/>
+    <path class="stitch" pathLength="1" d="M300 404C340 372 436 408 428 338 422 288 374 296 372 246 334 212 300 184 310 146 320 108 364 112 372 150 382 112 428 108 435 148 442 188 404 216 372 246 392 266 412 268 434 262" fill="none" stroke="#d0112f" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path class="needle" d="M430 264Q468 246 464 200" fill="none" stroke="#4b514d" stroke-width="5" stroke-linecap="round"/>
+  </svg>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:14px;padding:6px 16px 6px 44px}
+.bar b{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar button{background:none;border:2px solid var(--ink);border-radius:4px;padding:4px 14px;font-weight:700}
+.thread{position:fixed;left:0;top:0;width:34px;height:100vh;height:100svh;z-index:6;pointer-events:none;opacity:0}
+.reading .thread{opacity:1}
+.thread svg{width:34px;height:100%;display:block;clip-path:inset(0 0 calc(100% - var(--p)*100%) 0)}
+.thread i{position:absolute;left:0;top:calc(var(--p)*100%);width:34px;height:26px;margin-top:-13px}
+.calm .thread{display:none}
+main{font:var(--fs)/var(--lh) var(--face);max-width:calc(33em + 68px);margin:auto;padding:56px 20px 40px 44px;overflow-wrap:break-word}
+main h2{font:700 clamp(34px,1.9em,72px)/1.1 "Stardos Stencil",Georgia,serif;margin:0 0 .4em}
+main h3{font:600 1.2em/1.25 var(--face);margin:.4em 0 .8em;text-align:center}
+main p{margin:0 0 1.1em}
+.art{display:block;width:min(300px,80%);margin:2.6em auto 0;fill:none;stroke:var(--red);stroke-width:4;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.art path{stroke-dasharray:1 1.2;stroke-dashoffset:calc(1 - var(--t,1))}
+.art .still{stroke:var(--ink);stroke-dasharray:none;opacity:.75}
+.calm .art path{stroke-dashoffset:0}
+.end{text-align:center;padding-bottom:20px}.end .art{width:min(360px,90%)}
+</style>
+<div class="bar" id="bar"><b>Jack: sample chapter</b><span id="pct" aria-label="Progress">0%</span><button id="open" aria-expanded="false" aria-controls="panel" aria-label="Reading settings">Aa</button></div>
+<div class="thread" aria-hidden="true">
+  <svg viewBox="0 0 34 1000" preserveAspectRatio="none"><path d="M17 0C30 60 4 110 17 170S30 280 17 340 4 450 17 510 30 620 17 680 4 790 17 850 28 950 17 1000" fill="none" stroke="var(--red)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
+  <i><svg viewBox="0 0 34 26" style="clip-path:none;height:26px"><path d="M17 0Q22 14 14 25" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg></i>
+</div>
+
+<main id="chapter" tabindex="-1" style="outline:0">
+  <h2>Before the bell</h2>
+
+  <svg class="art" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 96C40 70 70 118 104 92 122 78 118 54 96 54H36C38 88 90 90 96 54 98 40 120 40 150 38L262 26C284 24 286 46 268 46"/></svg>
+  <h3>The kitchen</h3>
+  <p>The kitchen woke before anyone else did. First came the tick of the big stoves, then the slow complaint of the water pipes, and then the new helper, who had been told to arrive at five and had arrived at half past four in case five meant something different here.</p>
+  <p>He tied his apron twice around. It had belonged to a larger man. A red thread hung from the pocket where somebody had mended it in a hurry, using whatever color was closest to hand.</p>
+  <p>“Potatoes,” said the cook, and pointed at a sack the size of a sleeping dog.</p>
+  <p>So he peeled. He found that if he turned the potato and not the knife, the skin came away in one long ribbon. Nobody had shown him that. By the time the windows went from black to blue, the sack was empty, and the cook was looking at the pile of ribbons as though it had said something clever.</p>
+
+  <svg class="art" viewBox="0 0 300 130" aria-hidden="true"><path class="still" d="M20 74Q90 58 150 72T282 64"/><path pathLength="1" d="M34 104 54 44 76 102 98 38 120 98 142 42 164 104 186 44 208 102 230 38 250 96C262 118 292 100 284 70 278 46 254 30 236 14"/></svg>
+  <h3>The mend</h3>
+  <p>It was the serving cart that did it. One wheel caught the lip of the doorway, the tray slid, and the cook put out his hand without thinking. The kitchen went very quiet.</p>
+  <p>The helper did not remember deciding anything. He remembered a clean towel, and the weight of his own two hands, pressing. He remembered saying, in a voice much calmer than he felt, “Look at me. Tell me what’s for supper.”</p>
+  <p>“Stew,” said the cook, through his teeth.</p>
+  <p>“What goes in first?”</p>
+  <p>They had reached the carrots when the medic came through the door. She looked at the towel, and the raised arm, and the steady hands. Then she looked at the helper for a moment longer than she needed to.</p>
+  <p>“Who taught you that?” she asked.</p>
+  <p>He thought about it honestly. “Nobody yet,” he said.</p>
+
+  <svg class="art" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 66C60 66 82 18 130 18S196 60 172 92 108 112 104 76 140 24 178 40 206 104 170 112"/><path pathLength="1" d="M296 66C240 66 218 112 170 112S104 70 128 38"/></svg>
+  <h3>The other end of the thread</h3>
+  <p>She found him that evening on the back step, trying to sew the pocket properly. He was making a poor job of it.</p>
+  <p>“You’re pulling too tight,” she said, and sat down. “It only has to hold. It doesn’t have to win.”</p>
+  <p>She took one end of the thread and he kept the other. They talked about ordinary things: the towns they came from, the worst meals they had eaten, the odd way a day can turn on something as small as a wheel and a doorway.</p>
+  <p>“Lucky you were there,” she said.</p>
+  <p>“I nearly wasn’t. I came early by mistake.”</p>
+  <p>She smiled at the thread. “You keep calling things mistakes,” she said. “I wonder if that’s what they are.”</p>
+
+  <svg class="art" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 104H78C78 14 222 14 222 104H296"/><path pathLength="1" d="M150 22V2M92 44 78 28M208 44 222 28M64 80 44 72M236 80 256 72"/></svg>
+  <h3>First light</h3>
+  <p>He was early again the next morning, and this time he meant to be.</p>
+  <p>There was a letter on the counter with his name on it, propped against the salt. He did not open it straight away. He lit the stoves. He filled the big kettle. He stood in the doorway where the wheel had caught and watched the light come over the yard, first gray, then rose, then a gold so plain and generous that it seemed to be meant for everybody.</p>
+  <p>He said thank you. He said it out loud, to the empty yard, and was surprised to find that it did not feel empty at all.</p>
+  <p>Then he dried his hands, touched the mended pocket once for courage, and picked up the letter.</p>
+
+  <div class="end"><svg class="art" viewBox="0 0 300 250" role="img" aria-label="The red thread finishes a heart"><path pathLength="1" d="M4 8C40 60 10 120 60 170 90 204 120 220 150 240 80 186 30 140 44 82 58 26 130 30 150 88 170 30 242 26 256 82 270 140 220 186 150 240"/></svg><p>End of the sample chapter</p></div>
+</main>
+
+<style>
+.later{position:relative;z-index:7;background:#4f5a2a;color:#fffbe9;padding:52px max(6vw,44px) 64px}
+.later div{max-width:1040px;margin:auto}
+.later h2{font:700 38px/1.1 "Stardos Stencil",Georgia,serif;margin:0 0 20px}
+.later ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 36px;font-size:18px}
+.later b{display:block;font-size:21px}
+.later button{margin-top:32px;background:#f3cd70;color:#262c10;border:0;border-radius:4px;padding:8px 20px}
+#panel{position:fixed;z-index:10;right:0;bottom:0;width:min(100%,430px);max-height:72vh;max-height:72svh;overflow:auto;background:var(--a);color:var(--ink);border:2px solid var(--ink);border-radius:12px 12px 0 0;padding:14px 18px max(18px,env(safe-area-inset-bottom))}
+#panel header{display:flex;justify-content:space-between;align-items:center}#panel h2{font-size:21px;margin:0}
+#panel fieldset{border:0;padding:0;margin:14px 0 0}#panel legend,#panel .lab{font-weight:700;padding:0;margin-bottom:6px;display:block}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#panel button,.row label{border:2px solid var(--line);border-radius:6px;background:none;min-height:44px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center}
+.row input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
+.row label:has(:checked){background:var(--ink);color:var(--a);border-color:var(--ink)}
+.row label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
+#size{flex:1;min-width:90px;height:44px;accent-color:var(--red)}
+.calmrow{display:flex;gap:12px;align-items:center;margin-top:14px;min-height:44px;font-weight:700}.calmrow input{width:26px;height:26px;accent-color:var(--red)}
+</style>
+<footer class="later"><div>
+  <h2>Room to grow</h2>
+  <ul>
+    <li><b>Listen along</b>The author reading each chapter aloud</li>
+    <li><b>A note from Len</b>A photo and a welcome in his own words</li>
+    <li><b>Talk it over</b>Questions for book clubs and church groups</li>
+    <li><b>Guestbook</b>Messages from readers, approved before they appear</li>
+  </ul>
+  <button id="top">Back to the cover</button>
+</div></footer>
+
+<section id="panel" aria-label="Reading settings" hidden>
+  <header><h2>Reading settings</h2><button id="close">Done</button></header>
+  <fieldset><label class="lab" for="size">Text size: <span id="sizeOut">20</span></label><div class="row"><button id="less" aria-label="Smaller text">A−</button><input type="range" id="size" min="16" max="44" step="2" value="20"><button id="more" aria-label="Larger text" style="font-size:22px;font-weight:700">A+</button></div></fieldset>
+  <fieldset><legend>Font</legend><div class="row" id="fFace"></div></fieldset>
+  <fieldset><legend>Page color</legend><div class="row" id="fTheme"></div></fieldset>
+  <fieldset><legend>Line spacing</legend><div class="row" id="fLh"></div></fieldset>
+  <label class="calmrow"><input type="checkbox" id="calm"> Calm mode: turn off all motion</label>
+  <button id="reset" style="margin-top:10px">Reset settings</button>
+</section>
+
+<script>
+{
+const $=i=>document.getElementById(i),R=document.documentElement,KEY='jack-reader';
+const mq=q=>matchMedia(q);
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}},save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const base=()=>({size:20,face:'book',theme:'auto',lh:'1.7',calm:mq('(prefers-reduced-motion:reduce)').matches});
+const faces={book:'Literata,Georgia,serif',clear:'"Atkinson Hyperlegible",Verdana,sans-serif',plain:'system-ui,Arial,sans-serif'};
+let s={...base(),...load(KEY)};
+const opts={
+  face:['fFace',[['book','Book'],['clear','Easy to read'],['plain','Plain']]],
+  theme:['fTheme',[['auto','Auto'],['light','Light'],['sepia','Sepia'],['dark','Dark'],['contrast','High contrast']]],
+  lh:['fLh',[['1.5','Snug'],['1.7','Normal'],['2.1','Roomy']]]};
+for(const[k,[id,list]]of Object.entries(opts)){
+  $(id).innerHTML=list.map(([v,t])=>`<label${k==='face'?` style='font-family:${faces[v]}'`:''}><input type="radio" name="${k}" id="${k}-${v.replace('.','_')}" value="${v}">${t}</label>`).join('');
+  $(id).addEventListener('change',e=>set({[k]:e.target.value}));
+}
+const main=$('chapter'),paras=[...main.querySelectorAll('p')],arts=[...main.querySelectorAll('.art')];
+const topPara=()=>paras.findIndex(p=>p.getBoundingClientRect().bottom>90);
+function apply(){
+  const dark=R.dataset.theme?R.dataset.theme==='dark':mq('(prefers-color-scheme:dark)').matches;
+  R.dataset.read=s.theme==='auto'?(dark?'dark':'light'):s.theme;
+  R.style.setProperty('--fs',s.size+'px');R.style.setProperty('--lh',s.lh);R.style.setProperty('--face',faces[s.face]||faces.book);
+  R.classList.toggle('calm',s.calm);
+  $('size').value=s.size;$('sizeOut').textContent=s.size;$('calm').checked=s.calm;
+  for(const k in opts)for(const r of document.getElementsByName(k))r.checked=r.value===s[k];
+}
+function set(ch){
+  // Keep the same paragraph in view while the text reflows.
+  const i=main.getBoundingClientRect().top<90?topPara():-1,y=i<0?0:paras[i].getBoundingClientRect().top;
+  s={...s,...ch};apply();save(KEY,s);
+  if(i>=0)scrollBy({top:paras[i].getBoundingClientRect().top-y,behavior:'instant'});
+  draw();
+}
+let last=-1,busy=false;
+function draw(){
+  busy=false;
+  const r=main.getBoundingClientRect(),h=innerHeight;
+  const p=Math.min(1,Math.max(0,(90-r.top)/Math.max(1,r.height-h+90)));
+  R.style.setProperty('--p',s.calm?0:p.toFixed(4));
+  $('pct').textContent=Math.round(p*100)+'%';
+  R.classList.toggle('reading',r.top<h*.5&&r.bottom>h*.4);
+  for(const a of arts){const b=a.getBoundingClientRect();if(b.top<h*1.2&&b.bottom>-h)a.style.setProperty('--t',Math.min(1,Math.max(0,(h*.96-b.top)/(h*.5))).toFixed(3))}
+  if(r.top<90&&r.bottom>90){const i=topPara();if(i>=0&&i!==last){last=i;save(KEY+'-place',i)}}
+}
+const queue=()=>{if(!busy){busy=true;requestAnimationFrame(draw)}};
+addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
+const place=load(KEY+'-place');
+if(place>0&&paras[place]){$('resume').hidden=false;$('start').textContent='Start from the beginning'}
+const go=el=>el.scrollIntoView({behavior:s.calm?'instant':'smooth',block:'start'});
+$('resume').onclick=()=>go(paras[place]);
+$('start').onclick=e=>{e.preventDefault();go(main);main.focus({preventScroll:true})};
+$('top').onclick=()=>go($('cover'));
+const panel=o=>{$('panel').hidden=!o;$('open').setAttribute('aria-expanded',o);(o?$('close'):$('open')).focus({preventScroll:true})};
+$('open').onclick=()=>panel($('panel').hidden);$('close').onclick=()=>panel(false);
+addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden)panel(false)});
+const size=n=>set({size:Math.min(44,Math.max(16,n))});
+$('size').oninput=e=>size(+e.target.value);$('less').onclick=()=>size(s.size-2);$('more').onclick=()=>size(s.size+2);
+$('calm').onchange=e=>set({calm:e.target.checked});
+$('reset').onclick=()=>set(base());
+const themeWatch=new MutationObserver(apply);themeWatch.observe(R,{attributes:true,attributeFilter:['data-theme']});
+mq('(prefers-color-scheme:dark)').addEventListener('change',apply);
+apply();draw();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,18 @@
+# Book text: never commit
+/chapters/*
+!/chapters/README.md
+
+# Manuscripts and recordings, anywhere in the project
+*.doc
+*.docx
+*.epub
+*.mobi
+*.pdf
+*.rtf
+*.mp3
+*.m4a
+*.wav
+
+# System files
+.DS_Store
+Thumbs.db

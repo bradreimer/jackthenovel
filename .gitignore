@@ -13,6 +13,12 @@
 *.m4a
 *.wav
 
+# Statistics and settings
+*.db
+.env
+/stats/*/bin/
+/stats/*/obj/
+
 # System files
 .DS_Store
 Thumbs.db

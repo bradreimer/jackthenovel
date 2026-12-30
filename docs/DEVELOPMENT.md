@@ -75,6 +75,61 @@ These steps assume that you already have a `cloudflared` container running. It r
 
 If you manage the tunnel with a local `config.yml`, add the same hostname and service under `ingress` instead, above the catch-all rule.
 
+## Reading statistics
+
+The `jackstats` service counts readers and shows the totals on a private page for the author and publisher. It starts with the site.
+
+### Give someone access
+
+Nobody can sign in until you add them.
+
+1. On the server, run this command, and replace `len` with the person's name:
+
+   ```bash
+   docker compose exec jackstats dotnet stats.dll add-user len
+   ```
+
+2. Enter a password of at least 12 characters.
+3. Send them the address, <https://jack.schnorbit.com/backstage/>, and share the password separately. Nothing on the site links to this page.
+
+To change a password, run the same command again. To remove access, use `remove-user` instead of `add-user`. To see who has access, use `list-users`. Changing a password or removing someone also signs them out everywhere.
+
+After 10 wrong passwords, a name is locked for 15 minutes.
+
+### What is counted
+
+Each value shows a total and this month.
+
+| Value | Meaning |
+| --- | --- |
+| Unique readers | Browsers that opened the site. One person with two devices counts twice. |
+| Active time | Time with the page in view. It pauses after two minutes without scrolling, typing, or touching. |
+| Reached the end of the book | Readers who got to the end of the last chapter, counted once each |
+| Chapters completed | Each reader's first time at the end of each chapter |
+
+The sample chapter counts toward readers and active time, but not toward chapters completed or the end of the book.
+
+The service stores a random ID for each browser. It doesn't store names, IP addresses, or anything else about the device. The counts come from readers' browsers, so treat them as good estimates, not audited figures.
+
+Months follow UTC. To use another time zone, add a line such as `STATS_TZ=America/Toronto` to a `.env` file beside `compose.yaml`, and then start the site again.
+
+### Back up the statistics
+
+Everything is in the `stats_data` Docker volume. `docker compose down -v` deletes it. To save a copy as `stats-backup.db`:
+
+```bash
+docker compose exec jackstats dotnet stats.dll backup
+docker compose cp jackstats:/data/backup.db stats-backup.db
+```
+
+### Change the service
+
+The service is an ASP.NET Core app in `stats/app`, with a SQLite database. To test it, install the .NET 10 SDK, and then run:
+
+```bash
+dotnet test stats/tests
+```
+
 ## Project layout
 
 | Path | Contents |
@@ -82,6 +137,7 @@ If you manage the tunnel with a local `config.yml`, add the same hostname and se
 | `index.html` | The reader: cover, sample chapter, and reading settings |
 | `chapters/` | Local copy of the book's text, ignored by Git |
 | `assets/` | Artwork for the site |
+| `stats/` | Reading statistics service (ASP.NET Core), its private page, and its tests |
 | `docs/` | These guides and the README screenshots |
 | `Dockerfile`, `compose.yaml`, `docker/` | Container and web server setup |
 

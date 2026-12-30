@@ -21,7 +21,7 @@ Open `index.html` in a browser. There is no build step.
 
 ## Host the site with Docker
 
-The container serves the site at `/books/jackthenovel/`. The image includes only `index.html` and `assets/`, never `chapters/`.
+The image includes only `index.html` and `assets/`, never `chapters/`.
 
 To run it on your computer:
 
@@ -29,11 +29,13 @@ To run it on your computer:
 docker compose up -d --build
 ```
 
-Then open <http://localhost:8080/books/jackthenovel/>.
+Then open <http://localhost:8080/>.
 
-### Publish to sample.schnorbit.com
+### Publish to jack.schnorbit.com
 
-1. Point a DNS `A` record for `sample.schnorbit.com` to your server's public IP address.
+This address is temporary. The site sends a `noindex` header, which asks search engines not to list it. Remove `X-Robots-Tag` from `docker/nginx.conf` when the book moves to its permanent address.
+
+1. Point a DNS `A` record for `jack.schnorbit.com` to your server's public IP address.
 2. Clone this repository on the server.
 3. Choose the option that fits your server:
 
@@ -43,15 +45,15 @@ Then open <http://localhost:8080/books/jackthenovel/>.
      docker compose --profile public up -d --build
      ```
 
-   - **A web server already runs there.** Start only the book with `docker compose up -d --build`. Then forward `/books/jackthenovel` to `http://127.0.0.1:8080`, and keep the full path. For example, in nginx:
+   - **A web server already runs there.** Start only the book with `docker compose up -d --build`. Then add a site for `jack.schnorbit.com`, with its own HTTPS certificate, that forwards to `http://127.0.0.1:8080`. For example, inside the nginx `server` block for that site:
 
      ```nginx
-     location /books/jackthenovel {
+     location / {
          proxy_pass http://127.0.0.1:8080;
      }
      ```
 
-4. Open <https://sample.schnorbit.com/books/jackthenovel/>.
+4. Open <https://jack.schnorbit.com/>.
 
 To update the site, run `git pull`, and then run the same `docker compose` command again.
 

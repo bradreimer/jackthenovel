@@ -18,6 +18,23 @@ services:
       - default
       - tunnel
 
+  # Reading statistics and their sign-in page. Only the book's web server can reach it.
+  jackstats:
+    build: ./stats/app
+    image: jackthenovel-stats
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+    environment:
+      # Decides when a new month starts, for example America/Toronto.
+      TZ: ${STATS_TZ:-UTC}
+    volumes:
+      - stats_data:/data
+
   # Starts only with: docker compose --profile public up
   caddy:
     image: caddy:2-alpine
@@ -40,5 +57,7 @@ networks:
     external: true
 
 volumes:
+  # Holds all the statistics and sign-ins. Back it up; don't delete it.
+  stats_data:
   caddy_data:
   caddy_config:

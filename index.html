@@ -233,6 +233,33 @@ function mark(i){
   track=true;
   cur<0?save(KEY+'-place',i):save(KEY+'-book',{c:cur,i});
 }
+/* Anonymous reading statistics: a random ID for this browser, active time, and chapters completed. */
+const ID=KEY+'-id',IDLE=120000;
+if(!load(ID))save(ID,[...crypto.getRandomValues(new Uint8Array(16))].map(b=>b.toString(16).padStart(2,'0')).join(''));
+const reader=load(ID),due=new Set(),told=new Set();
+let counting=!!reader&&location.protocol!=='file:',seconds=0,ticked=Date.now(),touched=ticked,seen=!document.hidden;
+async function report(){
+  if(!counting)return;
+  const time=Math.floor(seconds),done=[...due];
+  seconds-=time;due.clear();
+  try{
+    const res=await fetch('api/reading',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({reader,seconds:time,chapters:done.filter(d=>d!=='end'),finished:done.includes('end')})});
+    if(res.status===429||(res.status>=500&&res.status!==501))throw Error('HTTP '+res.status);
+    if(!res.ok)counting=false;  // this host doesn't collect statistics
+  }catch{seconds=Math.min(300,seconds+time);done.forEach(d=>due.add(d))}  // try again later
+}
+function tell(d){if(!told.has(d)){told.add(d);due.add(d);report()}}
+function tick(){
+  const now=Date.now();
+  if(seen&&now-touched<IDLE)seconds=Math.min(300,seconds+Math.min(10000,Math.max(0,now-ticked))/1000);
+  ticked=now;seen=!document.hidden;
+}
+for(const e of['scroll','pointerdown','pointermove','keydown','touchstart'])addEventListener(e,()=>{touched=Date.now()},{passive:true});
+document.addEventListener('visibilitychange',()=>{tick();if(document.hidden)report();else touched=Date.now()});
+setInterval(tick,5000);
+setInterval(()=>{if(seconds>=1||due.size)report()},30000);
+report();
 function draw(){
   busy=false;
   const r=main.getBoundingClientRect(),h=innerHeight;
@@ -242,6 +269,10 @@ function draw(){
   R.classList.toggle('reading',r.top<h*.5&&r.bottom>h*.4);
   for(const a of arts){const b=a.getBoundingClientRect();if(b.top<h*1.2&&b.bottom>-h)a.style.setProperty('--t',Math.min(1,Math.max(0,(h*.96-b.top)/(h*.5))).toFixed(3))}
   if(r.top<90&&r.bottom>90){const i=topPara();if(i>=0&&i!==last){last=i;mark(i)}}
+  // The sample chapter isn't part of the book, so it doesn't count as completed.
+  if(cur>=0&&paras.length&&paras.at(-1).getBoundingClientRect().bottom<=h){
+    tell(cur+1);if(complete&&cur===book.length-1)tell('end');
+  }
 }
 const queue=()=>{if(!busy){busy=true;requestAnimationFrame(draw)}};
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);

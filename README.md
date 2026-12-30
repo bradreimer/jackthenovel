@@ -2,6 +2,10 @@
 
 An online reader for *Jack*, a novel by Len Reimer.
 
+<p align="center">
+  <a href="assets/jack-book-cover.jpg"><img src="assets/jack-book-cover.jpg" alt="Cover of Jack by Len Reimer. A worn green army cook's apron hangs on a plaster wall. A red thread rises from its pocket, forms an anatomical heart, and ends at a surgical needle." width="320"></a>
+</p>
+
 > **Note:** The chapter in `index.html` is placeholder text, not from the book. The book's text is private and isn't included in this repository.
 
 ## Features

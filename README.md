@@ -47,20 +47,26 @@ The drawings are `ladle`, `stitch`, `knot`, `sunrise`, and `heart`. The heart ap
 
 The image includes only `index.html` and `assets/`, never `chapters/`.
 
-To run it on your computer:
+The site joins a shared Docker network named `tunnel`, which Compose expects to exist already. Create it once on each machine, even if you don't use Cloudflare Tunnel:
+
+```bash
+docker network inspect tunnel >/dev/null 2>&1 || docker network create tunnel
+```
+
+To start the site:
 
 ```bash
 docker compose up -d --build
 ```
 
-Then open <http://localhost:8080/>.
+The container doesn't publish a port on the host, so you can't open it at a `localhost` address. Only containers on its Docker networks can reach it, at `http://jackthenovel:8080`. To view the site on your computer, see [Preview the site](#preview-the-site).
 
 ### Publish to jack.schnorbit.com
 
 This address is temporary. The site sends a `noindex` header, which asks search engines not to list it. Remove `X-Robots-Tag` from `docker/nginx.conf` when the book moves to its permanent address.
 
-1. Point a DNS `A` record for `jack.schnorbit.com` to your server's public IP address.
-2. Clone this repository on the server.
+1. Point a DNS `A` record for `jack.schnorbit.com` to your server's public IP address. Skip this step if you use Cloudflare Tunnel.
+2. Clone this repository on the server, and create the `tunnel` network as shown above.
 3. Choose the option that fits your server:
 
    - **Nothing uses ports 80 and 443.** Open both ports in the firewall, and then start the site with Caddy, which sets up HTTPS for you:
@@ -69,25 +75,35 @@ This address is temporary. The site sends a `noindex` header, which asks search 
      docker compose --profile public up -d --build
      ```
 
-   - **A web server already runs there.** Start only the book with `docker compose up -d --build`. Then add a site for `jack.schnorbit.com`, with its own HTTPS certificate, that forwards to `http://127.0.0.1:8080`. For example, inside the nginx `server` block for that site:
-
-     ```nginx
-     location / {
-         proxy_pass http://127.0.0.1:8080;
-     }
-     ```
-
-   - **A tunnel or proxy runs in Docker, such as Cloudflare Tunnel.** Start only the book with `docker compose up -d --build`. Set the target to `http://jackthenovel:8080`, and then connect the tunnel or proxy container to the book's network:
-
-     ```bash
-     docker network connect jackthenovel_default <tunnel-container>
-     ```
-
-     Run this command again if you recreate the tunnel container.
+   - **Cloudflare Tunnel runs there in Docker.** Follow [Use Cloudflare Tunnel](#use-cloudflare-tunnel).
 
 4. Open <https://jack.schnorbit.com/>.
 
 To update the site, run `git pull`, and then run the same `docker compose` command again.
+
+### Use Cloudflare Tunnel
+
+These steps assume that you already have a `cloudflared` container running. It reaches the site over the `tunnel` network, not through a port published on the host, so the server needs no open ports.
+
+1. Start the site:
+
+   ```bash
+   docker compose up -d --build
+   ```
+
+2. Check that both `jackthenovel` and your `cloudflared` container are on the network:
+
+   ```bash
+   docker network inspect tunnel --format '{{range .Containers}}{{println .Name}}{{end}}'
+   ```
+
+   If `cloudflared` is missing, add `tunnel` as an external network in its own Compose file, or pass `--network tunnel` to `docker run`. To connect it without recreating it, run `docker network connect tunnel <cloudflared-container>`. That connection is lost if the container is recreated.
+
+3. In the Cloudflare dashboard, open your tunnel and add a public hostname (also called a published application). Choose your hostname, and set the service to `http://jackthenovel:8080`.
+
+   Don't use `localhost:8080`. Inside the `cloudflared` container, `localhost` means that container, not the server. The `8080` here is the site's port inside its container.
+
+If you manage the tunnel with a local `config.yml`, add the same hostname and service under `ingress` instead, above the catch-all rule.
 
 ## Project layout
 

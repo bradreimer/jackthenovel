@@ -7,13 +7,13 @@
 <meta name="claude:search" content="A sample online book reader for the novel Jack, with placeholder text. The reader scrolls one chapter while a red thread grows down the margin and stitches small drawings, ending in a heart. Settings change text size, font, spacing, page color and motion, and the page remembers your place. Illustrated olive and straw-gold cover with an apron. Also: ebook reader, web novel, scrollytelling page.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400&family=Stardos+Stencil:wght@700&display=swap">
 <style>
-:root{--a:#f4f6f4;--b:#ffebbd;--ink:#23280f;--soft:#535a35;--red:#c8102e;--line:#23280f33;--p:0;--fs:20px;--lh:1.7;--face:Literata,Georgia,serif;color-scheme:light}
+:root{--a:#f4f6f4;--b:#ffebbd;--ink:#23280f;--soft:#535a35;--red:#c8102e;--line:#23280f33;--p:0;--w:0;--fs:20px;--lh:1.7;--face:Literata,Georgia,serif;color-scheme:light}
 :root[data-read=sepia]{--a:#f0dfbd;--b:#f0d39a;--ink:#38270f;--soft:#66502c;--red:#b00f28}
 :root[data-read=dark]{--a:#13170d;--b:#2b2310;--ink:#ece8d6;--soft:#b9b896;--red:#ff6272;--line:#ece8d640;color-scheme:dark}
 :root[data-read=contrast]{--a:#000;--b:#000;--ink:#fff;--soft:#fff;--red:#ff6b6b;--line:#fff;color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:84px}
-body{margin:0;--bg:color-mix(in oklab,var(--a),var(--b) calc(var(--p)*100%));background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
+body{margin:0;--bg:color-mix(in oklab,var(--a),var(--b) calc(var(--w)*100%));background:var(--bg);color:var(--ink);font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;overflow-x:clip}
 button,a.btn{font:inherit;color:inherit;min-height:44px;cursor:pointer}
 :focus-visible{outline:3px solid var(--red);outline-offset:3px}
 [hidden]{display:none!important}
@@ -43,7 +43,7 @@ button,a.btn{font:inherit;color:inherit;min-height:44px;cursor:pointer}
   <div class="title">
     <h1>Jack</h1>
     <p>A novel by Len Reimer</p>
-    <p class="note">Design sample. The chapter below is placeholder text, not from the book.</p>
+    <p class="note" id="note">Design sample. The chapter below is placeholder text, not from the book.</p>
     <div class="go"><a class="btn" id="start" href="#chapter">Start reading</a><button class="btn" id="resume" hidden>Continue where you stopped</button></div>
   </div>
   <svg viewBox="0 0 480 620" role="img" aria-label="An army cook's apron on a hook. A red thread rises from its pocket and forms a heart.">
@@ -84,9 +84,15 @@ main p{margin:0 0 1.1em}
 .art path{stroke-dasharray:1 1.2;stroke-dashoffset:calc(1 - var(--t,1))}
 .art .still{stroke:var(--ink);stroke-dasharray:none;opacity:.75}
 .calm .art path{stroke-dashoffset:0}
+main{scroll-margin-top:-28px}
+main hr{border:0;height:1.2em;margin:1.4em 0;text-align:center}main hr::before{content:"* * *";color:var(--soft);letter-spacing:.3em}
+main blockquote{margin:0 0 1.1em;padding-left:1.2em;border-left:3px solid var(--line)}
+.turn{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:3em;font:18px/1.4 "Atkinson Hyperlegible",system-ui,sans-serif}
+.turn a{color:inherit;text-decoration:none;border:2px solid var(--ink);border-radius:4px;padding:10px 18px;min-height:48px;max-width:100%}
+.turn .next{background:var(--ink);color:var(--a);margin-left:auto}
 .end{text-align:center;padding-bottom:20px}.end .art{width:min(360px,90%)}
 </style>
-<div class="bar" id="bar"><b>Jack: sample chapter</b><span id="pct" aria-label="Progress">0%</span><button id="open" aria-expanded="false" aria-controls="panel" aria-label="Reading settings">Aa</button></div>
+<div class="bar" id="bar"><b id="where">Jack: sample chapter</b><span id="pct" aria-label="Chapter progress">0%</span><button id="toc" aria-expanded="false" aria-controls="contents" hidden>Contents</button><button id="open" aria-expanded="false" aria-controls="panel" aria-label="Reading settings">Aa</button></div>
 <div class="thread" aria-hidden="true">
   <svg viewBox="0 0 34 1000" preserveAspectRatio="none"><path d="M17 0C30 60 4 110 17 170S30 280 17 340 4 450 17 510 30 620 17 680 4 790 17 850 28 950 17 1000" fill="none" stroke="var(--red)" stroke-width="3" vector-effect="non-scaling-stroke"/></svg>
   <i><svg viewBox="0 0 34 26" style="clip-path:none;height:26px"><path d="M17 0Q22 14 14 25" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round"/></svg></i>
@@ -95,14 +101,14 @@ main p{margin:0 0 1.1em}
 <main id="chapter" tabindex="-1" style="outline:0">
   <h2>Before the bell</h2>
 
-  <svg class="art" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 96C40 70 70 118 104 92 122 78 118 54 96 54H36C38 88 90 90 96 54 98 40 120 40 150 38L262 26C284 24 286 46 268 46"/></svg>
+  <svg class="art" data-art="ladle" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 96C40 70 70 118 104 92 122 78 118 54 96 54H36C38 88 90 90 96 54 98 40 120 40 150 38L262 26C284 24 286 46 268 46"/></svg>
   <h3>The kitchen</h3>
   <p>The kitchen woke before anyone else did. First came the tick of the big stoves, then the slow complaint of the water pipes, and then the new helper, who had been told to arrive at five and had arrived at half past four in case five meant something different here.</p>
   <p>He tied his apron twice around. It had belonged to a larger man. A red thread hung from the pocket where somebody had mended it in a hurry, using whatever color was closest to hand.</p>
   <p>“Potatoes,” said the cook, and pointed at a sack the size of a sleeping dog.</p>
   <p>So he peeled. He found that if he turned the potato and not the knife, the skin came away in one long ribbon. Nobody had shown him that. By the time the windows went from black to blue, the sack was empty, and the cook was looking at the pile of ribbons as though it had said something clever.</p>
 
-  <svg class="art" viewBox="0 0 300 130" aria-hidden="true"><path class="still" d="M20 74Q90 58 150 72T282 64"/><path pathLength="1" d="M34 104 54 44 76 102 98 38 120 98 142 42 164 104 186 44 208 102 230 38 250 96C262 118 292 100 284 70 278 46 254 30 236 14"/></svg>
+  <svg class="art" data-art="stitch" viewBox="0 0 300 130" aria-hidden="true"><path class="still" d="M20 74Q90 58 150 72T282 64"/><path pathLength="1" d="M34 104 54 44 76 102 98 38 120 98 142 42 164 104 186 44 208 102 230 38 250 96C262 118 292 100 284 70 278 46 254 30 236 14"/></svg>
   <h3>The mend</h3>
   <p>It was the serving cart that did it. One wheel caught the lip of the doorway, the tray slid, and the cook put out his hand without thinking. The kitchen went very quiet.</p>
   <p>The helper did not remember deciding anything. He remembered a clean towel, and the weight of his own two hands, pressing. He remembered saying, in a voice much calmer than he felt, “Look at me. Tell me what’s for supper.”</p>
@@ -112,7 +118,7 @@ main p{margin:0 0 1.1em}
   <p>“Who taught you that?” she asked.</p>
   <p>He thought about it honestly. “Nobody yet,” he said.</p>
 
-  <svg class="art" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 66C60 66 82 18 130 18S196 60 172 92 108 112 104 76 140 24 178 40 206 104 170 112"/><path pathLength="1" d="M296 66C240 66 218 112 170 112S104 70 128 38"/></svg>
+  <svg class="art" data-art="knot" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 66C60 66 82 18 130 18S196 60 172 92 108 112 104 76 140 24 178 40 206 104 170 112"/><path pathLength="1" d="M296 66C240 66 218 112 170 112S104 70 128 38"/></svg>
   <h3>The other end of the thread</h3>
   <p>She found him that evening on the back step, trying to sew the pocket properly. He was making a poor job of it.</p>
   <p>“You’re pulling too tight,” she said, and sat down. “It only has to hold. It doesn’t have to win.”</p>
@@ -121,14 +127,14 @@ main p{margin:0 0 1.1em}
   <p>“I nearly wasn’t. I came early by mistake.”</p>
   <p>She smiled at the thread. “You keep calling things mistakes,” she said. “I wonder if that’s what they are.”</p>
 
-  <svg class="art" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 104H78C78 14 222 14 222 104H296"/><path pathLength="1" d="M150 22V2M92 44 78 28M208 44 222 28M64 80 44 72M236 80 256 72"/></svg>
+  <svg class="art" data-art="sunrise" viewBox="0 0 300 130" aria-hidden="true"><path pathLength="1" d="M4 104H78C78 14 222 14 222 104H296"/><path pathLength="1" d="M150 22V2M92 44 78 28M208 44 222 28M64 80 44 72M236 80 256 72"/></svg>
   <h3>First light</h3>
   <p>He was early again the next morning, and this time he meant to be.</p>
   <p>There was a letter on the counter with his name on it, propped against the salt. He did not open it straight away. He lit the stoves. He filled the big kettle. He stood in the doorway where the wheel had caught and watched the light come over the yard, first gray, then rose, then a gold so plain and generous that it seemed to be meant for everybody.</p>
   <p>He said thank you. He said it out loud, to the empty yard, and was surprised to find that it did not feel empty at all.</p>
   <p>Then he dried his hands, touched the mended pocket once for courage, and picked up the letter.</p>
 
-  <div class="end"><svg class="art" viewBox="0 0 300 250" role="img" aria-label="The red thread finishes a heart"><path pathLength="1" d="M4 8C40 60 10 120 60 170 90 204 120 220 150 240 80 186 30 140 44 82 58 26 130 30 150 88 170 30 242 26 256 82 270 140 220 186 150 240"/></svg><p>End of the sample chapter</p></div>
+  <div class="end"><svg class="art" data-art="heart" viewBox="0 0 300 250" role="img" aria-label="The red thread finishes a heart"><path pathLength="1" d="M4 8C40 60 10 120 60 170 90 204 120 220 150 240 80 186 30 140 44 82 58 26 130 30 150 88 170 30 242 26 256 82 270 140 220 186 150 240"/></svg><p>End of the sample chapter</p></div>
 </main>
 
 <style>
@@ -138,11 +144,12 @@ main p{margin:0 0 1.1em}
 .later ul{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px 36px;font-size:18px}
 .later b{display:block;font-size:21px}
 .later button{margin-top:32px;background:#f3cd70;color:#262c10;border:0;border-radius:4px;padding:8px 20px}
-#panel{position:fixed;z-index:10;right:0;bottom:0;width:min(100%,430px);max-height:72vh;max-height:72svh;overflow:auto;background:var(--a);color:var(--ink);border:2px solid var(--ink);border-radius:12px 12px 0 0;padding:14px 18px max(18px,env(safe-area-inset-bottom))}
-#panel header{display:flex;justify-content:space-between;align-items:center}#panel h2{font-size:21px;margin:0}
-#panel fieldset{border:0;padding:0;margin:14px 0 0}#panel legend,#panel .lab{font-weight:700;padding:0;margin-bottom:6px;display:block}
+.panel{position:fixed;z-index:10;right:0;bottom:0;width:min(100%,430px);max-height:72vh;max-height:72svh;overflow:auto;background:var(--a);color:var(--ink);border:2px solid var(--ink);border-radius:12px 12px 0 0;padding:14px 18px max(18px,env(safe-area-inset-bottom))}
+.panel header{display:flex;justify-content:space-between;align-items:center}.panel h2{font-size:21px;margin:0}
+.panel fieldset{border:0;padding:0;margin:14px 0 0}.panel legend,.panel .lab{font-weight:700;padding:0;margin-bottom:6px;display:block}
+#contents ol{list-style:none;margin:10px 0 0;padding:0}#contents a{display:block;padding:11px 8px;color:inherit;text-decoration:none;border-bottom:1px solid var(--line)}#contents a[aria-current]{font-weight:700;border-left:4px solid var(--red)}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-#panel button,.row label{border:2px solid var(--line);border-radius:6px;background:none;min-height:44px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center}
+.panel button,.row label{border:2px solid var(--line);border-radius:6px;background:none;min-height:44px;padding:7px 13px;cursor:pointer;display:inline-flex;align-items:center}
 .row input[type=radio]{position:absolute;opacity:0;width:1px;height:1px}
 .row label:has(:checked){background:var(--ink);color:var(--a);border-color:var(--ink)}
 .row label:has(:focus-visible){outline:3px solid var(--red);outline-offset:2px}
@@ -150,17 +157,17 @@ main p{margin:0 0 1.1em}
 .calmrow{display:flex;gap:12px;align-items:center;margin-top:14px;min-height:44px;font-weight:700}.calmrow input{width:26px;height:26px;accent-color:var(--red)}
 </style>
 <footer class="later"><div>
-  <h2>Room to grow</h2>
+  <div id="plans"><h2>Room to grow</h2>
   <ul>
     <li><b>Listen along</b>The author reading each chapter aloud</li>
     <li><b>A note from Len</b>A photo and a welcome in his own words</li>
     <li><b>Talk it over</b>Questions for book clubs and church groups</li>
     <li><b>Guestbook</b>Messages from readers, approved before they appear</li>
-  </ul>
+  </ul></div>
   <button id="top">Back to the cover</button>
 </div></footer>
 
-<section id="panel" aria-label="Reading settings" hidden>
+<section class="panel" id="panel" aria-label="Reading settings" hidden>
   <header><h2>Reading settings</h2><button id="close">Done</button></header>
   <fieldset><label class="lab" for="size">Text size: <span id="sizeOut">20</span></label><div class="row"><button id="less" aria-label="Smaller text">A−</button><input type="range" id="size" min="16" max="44" step="2" value="20"><button id="more" aria-label="Larger text" style="font-size:22px;font-weight:700">A+</button></div></fieldset>
   <fieldset><legend>Font</legend><div class="row" id="fFace"></div></fieldset>
@@ -168,6 +175,12 @@ main p{margin:0 0 1.1em}
   <fieldset><legend>Line spacing</legend><div class="row" id="fLh"></div></fieldset>
   <label class="calmrow"><input type="checkbox" id="calm"> Calm mode: turn off all motion</label>
   <button id="reset" style="margin-top:10px">Reset settings</button>
+</section>
+
+<section class="panel" id="contents" aria-label="Contents" hidden>
+  <header><h2>Contents</h2><button id="tocClose">Done</button></header>
+  <ol id="tocList"></ol>
+  <p id="tocNote" role="status" hidden>Some chapters couldn’t be loaded. <button id="retry">Try again</button></p>
 </section>
 
 <script>
@@ -186,7 +199,11 @@ for(const[k,[id,list]]of Object.entries(opts)){
   $(id).innerHTML=list.map(([v,t])=>`<label${k==='face'?` style='font-family:${faces[v]}'`:''}><input type="radio" name="${k}" id="${k}-${v.replace('.','_')}" value="${v}">${t}</label>`).join('');
   $(id).addEventListener('change',e=>set({[k]:e.target.value}));
 }
-const main=$('chapter'),paras=[...main.querySelectorAll('p')],arts=[...main.querySelectorAll('.art')];
+const main=$('chapter');let paras=[],arts=[];
+const scan=()=>{paras=[...main.querySelectorAll('p')];arts=[...main.querySelectorAll('.art')]};scan();
+// Keep the drawings, so that chapters can reuse them with a line such as [art: ladle].
+const drawings=Object.fromEntries(arts.map(a=>[a.dataset.art,a.outerHTML]));
+const book=[];let cur=-1,complete=false,track=true;  // cur is -1 while the sample is showing
 const topPara=()=>paras.findIndex(p=>p.getBoundingClientRect().bottom>90);
 function apply(){
   const dark=R.dataset.theme?R.dataset.theme==='dark':mq('(prefers-color-scheme:dark)').matches;
@@ -204,34 +221,141 @@ function set(ch){
   draw();
 }
 let last=-1,busy=false;
+function warmth(p){
+  if(cur<0)return p;
+  if(!complete)return 0;
+  const n=book.map(c=>c.text.length),sum=a=>a.reduce((x,y)=>x+y,0);
+  return (sum(n.slice(0,cur))+n[cur]*p)/sum(n);
+}
+function mark(i){
+  // Don't lose an old bookmark just because someone scrolls past the cover.
+  if(!track&&i<5)return;
+  track=true;
+  cur<0?save(KEY+'-place',i):save(KEY+'-book',{c:cur,i});
+}
 function draw(){
   busy=false;
   const r=main.getBoundingClientRect(),h=innerHeight;
   const p=Math.min(1,Math.max(0,(90-r.top)/Math.max(1,r.height-h+90)));
-  R.style.setProperty('--p',s.calm?0:p.toFixed(4));
+  R.style.setProperty('--p',s.calm?0:p.toFixed(4));R.style.setProperty('--w',s.calm?0:warmth(p).toFixed(4));
   $('pct').textContent=Math.round(p*100)+'%';
   R.classList.toggle('reading',r.top<h*.5&&r.bottom>h*.4);
   for(const a of arts){const b=a.getBoundingClientRect();if(b.top<h*1.2&&b.bottom>-h)a.style.setProperty('--t',Math.min(1,Math.max(0,(h*.96-b.top)/(h*.5))).toFixed(3))}
-  if(r.top<90&&r.bottom>90){const i=topPara();if(i>=0&&i!==last){last=i;save(KEY+'-place',i)}}
+  if(r.top<90&&r.bottom>90){const i=topPara();if(i>=0&&i!==last){last=i;mark(i)}}
 }
 const queue=()=>{if(!busy){busy=true;requestAnimationFrame(draw)}};
 addEventListener('scroll',queue,{passive:true});addEventListener('resize',queue);
-const place=load(KEY+'-place');
-if(place>0&&paras[place]){$('resume').hidden=false;$('start').textContent='Start from the beginning'}
 const go=el=>el.scrollIntoView({behavior:s.calm?'instant':'smooth',block:'start'});
-$('resume').onclick=()=>go(paras[place]);
-$('start').onclick=e=>{e.preventDefault();go(main);main.focus({preventScroll:true})};
 $('top').onclick=()=>go($('cover'));
-const panel=o=>{$('panel').hidden=!o;$('open').setAttribute('aria-expanded',o);(o?$('close'):$('open')).focus({preventScroll:true})};
-$('open').onclick=()=>panel($('panel').hidden);$('close').onclick=()=>panel(false);
-addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('panel').hidden)panel(false)});
+
+/* Chapters: chapters/01.md, 02.md and so on, read in order until a number is missing. */
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+const inline=t=>esc(t).replace(/\\([*_])/g,(m,c)=>`&#${c.charCodeAt(0)};`)
+  .replace(/\*\*(\S(?:.*?\S)?)\*\*/gs,'<strong>$1</strong>').replace(/\*(\S(?:.*?\S)?)\*/gs,'<em>$1</em>')
+  .replace(/(?<!\w)_(\S(?:.*?\S)?)_(?!\w)/gs,'<em>$1</em>').replace(/(?: {2,}|\\)\n/g,'<br>');
+function parse(text,n){
+  let title='';const html=[];
+  for(const raw of text.replace(/^\uFEFF/,'').replace(/\r\n?/g,'\n').replace(/^(#{1,6} .*)$/gm,'\n$1\n').split(/\n[ \t]*\n+/)){
+    const b=raw.replace(/^\n+|\s+$/g,'');let m;
+    if(!b.trim())continue;
+    if(m=b.match(/^# +(.+)$/)){if(!title){title=m[1].trim();continue}html.push(`<h3>${inline(m[1])}</h3>`)}
+    else if(m=b.match(/^#{2,6} +(.+)$/))html.push(`<h3>${inline(m[1])}</h3>`);
+    else if(/^\s*([*_-])(\s*\1){2,}\s*$/.test(b))html.push('<hr>');
+    else if(m=b.match(/^\[art: *(\w+)\]$/i))html.push(drawings[m[1].toLowerCase()]||'');
+    else if(/^>/.test(b))html.push(`<blockquote><p>${inline(b.replace(/^> ?/gm,''))}</p></blockquote>`);
+    else html.push(`<p>${inline(b.trimStart())}</p>`);
+  }
+  return{title:(title||'Chapter '+n).replace(/[*_]/g,''),html:html.join('\n'),text};
+}
+async function getChapter(n){  // resolves to null when there is no such file, throws when loading fails
+  const res=await fetch(`chapters/${String(n).padStart(2,'0')}.md`,{cache:'no-cache',signal:AbortSignal.timeout(15000)});
+  if([403,404,410].includes(res.status))return null;
+  if(!res.ok)throw Error('HTTP '+res.status);
+  const t=await res.text();
+  // Some hosts answer a missing file with a web page.
+  return /^\s*<(!doctype|html)/i.test(t)||!t.trim()?null:parse(t,n);
+}
+function turn(){
+  const t=main.querySelector('.turn'),e=main.querySelector('.end');if(!t)return;
+  const link=(i,cls,word)=>book[i]?`<a class="${cls}" href="#chapter-${i+1}">${word}: ${esc(book[i].title)}</a>`:'';
+  t.innerHTML=link(cur-1,'prev','Previous')+link(cur+1,'next','Next');
+  if(complete&&cur===book.length-1&&!e){t.insertAdjacentHTML('beforebegin',`<div class="end">${drawings.heart}<div>The end</div></div>`);scan();queue()}
+}
+function contents(){
+  $('tocList').innerHTML=book.map((c,i)=>`<li><a href="#chapter-${i+1}"${i===cur?' aria-current="true"':''}>${esc(c.title)}</a></li>`).join('');
+}
+function show(c,jump=true,i=0){
+  const ch=book[c];if(!ch)return;
+  if(c!==cur){
+    cur=c;last=-1;
+    main.innerHTML=`<h2>${esc(ch.title)}</h2>${ch.html}<nav class="turn" aria-label="Chapters"></nav>`;
+    scan();turn();contents();
+    $('where').textContent=ch.title;document.title=ch.title+' | Jack';
+  }
+  if(jump){
+    track=true;
+    (i&&paras[i]||main).scrollIntoView({behavior:'instant',block:'start'});main.focus({preventScroll:true});
+    mark(i);
+  }
+  draw();
+}
+const wanted=()=>{const m=location.hash.match(/^#chapter-(\d+)$/);return m?m[1]-1:-1};
+history.scrollRestoration='manual';  // a chapter link decides where the page opens
+let resumeAt=0;
+const visit=(c,i=0)=>{resumeAt=i;if(wanted()===c){resumeAt=0;show(c,true,i)}else location.hash='chapter-'+(c+1)};
+addEventListener('hashchange',()=>{const c=wanted(),i=resumeAt;resumeAt=0;if(c>=0)show(c,true,i)});
+function offer(label,fn){track=false;$('resume').hidden=false;$('resume').textContent=label;$('resume').onclick=fn;$('start').textContent='Start from the beginning'}
+$('start').onclick=e=>{e.preventDefault();track=true;if(cur<0){go(main);main.focus({preventScroll:true})}else visit(0)};
+
+function useSample(){
+  const place=load(KEY+'-place');
+  if(place>0&&paras[place])offer('Continue where you stopped',()=>{track=true;go(paras[place])});
+}
+let loading=false;
+async function loadBook(){
+  if(loading||complete)return;
+  loading=true;$('tocNote').hidden=true;
+  const saved=load(KEY+'-book');
+  try{
+    for(;;){
+      const ch=await getChapter(book.length+1);
+      if(!ch)break;
+      book.push(ch);const c=book.length-1;
+      if(c===0){
+        $('note').hidden=$('plans').hidden=true;$('toc').hidden=false;
+        if(wanted()!==0)show(0,false);
+      }
+      if(c===wanted()&&cur!==c)show(c,true,saved?.c===c?saved.i:0);
+      if(saved&&c===saved.c&&(saved.c||saved.i)&&wanted()<0)offer('Continue: '+ch.title,()=>visit(saved.c,saved.i));
+      contents();turn();
+    }
+    if(book.length){complete=true;turn();queue()}else useSample();
+  }catch(e){
+    console.warn('Chapter loading stopped:',e);
+    if(book.length)$('tocNote').hidden=false;
+    else{
+      useSample();
+      if(location.protocol!=='file:')$('note').textContent='The book couldn’t be loaded, so this is a sample with placeholder text. Reload the page to try again.';
+    }
+  }
+  loading=false;
+}
+$('retry').onclick=loadBook;
+const panels=[['open','panel','close'],['toc','contents','tocClose']];
+function panel(k,o){
+  for(const[btn,box]of panels){const on=o&&btn===k;$(box).hidden=!on;$(btn).setAttribute('aria-expanded',on)}
+  const[btn,,close]=panels.find(x=>x[0]===k);(o?$(close):$(btn)).focus({preventScroll:true});
+}
+for(const[btn,box,close]of panels){$(btn).onclick=()=>panel(btn,$(box).hidden);$(close).onclick=()=>panel(btn,false)}
+addEventListener('keydown',e=>{if(e.key==='Escape')for(const[btn,box]of panels)if(!$(box).hidden)panel(btn,false)});
+$('tocList').onclick=e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();panel('toc',false);visit(a.hash.slice(9)-1)};
 const size=n=>set({size:Math.min(44,Math.max(16,n))});
 $('size').oninput=e=>size(+e.target.value);$('less').onclick=()=>size(s.size-2);$('more').onclick=()=>size(s.size+2);
 $('calm').onchange=e=>set({calm:e.target.checked});
 $('reset').onclick=()=>set(base());
 const themeWatch=new MutationObserver(apply);themeWatch.observe(R,{attributes:true,attributeFilter:['data-theme']});
 mq('(prefers-color-scheme:dark)').addEventListener('change',apply);
-apply();draw();
+apply();draw();loadBook();
 }
 </script>
 </body>
